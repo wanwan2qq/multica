@@ -68,6 +68,11 @@ import {
   PluginPreviewSchema,
   EMPTY_PLUGIN_INSTALLATION_LIST,
   EMPTY_PLUGIN_PREVIEW,
+  // KB-HOOK: workspace knowledge base schemas
+  EMPTY_KNOWLEDGE_TREE,
+  EMPTY_KNOWLEDGE_FILE,
+  KnowledgeTreeResponseSchema,
+  KnowledgeFileResponseSchema,
 } from "./schemas";
 import { IssueViewSchema, IssueViewListSchema, SidebarProjectPrefsDocSchema } from "./schemas";
 import type { SidebarIssueAssignee } from "../issues/stores/sidebar-tree-store";
@@ -2479,7 +2484,6 @@ describe("TaskMessageListSchema", () => {
   });
 });
 
-
 describe("AgentActivityBucketListSchema duration", () => {
   const bucket = { agent_id: "a", bucket_at: "2026-09-24T00:00:00Z", task_count: 201,
     completed_count: 201, failed_count: 0, cancelled_count: 0 };
@@ -2531,5 +2535,41 @@ describe("Issue requester compatibility", () => {
     expect(IssueSchema.parse({ ...baseIssue, requester_id: null }).requester_id).toBeNull();
     expect(IssueSchema.parse({ ...baseIssue, requester_id: "member" }).requester_id).toBe("member");
     expect(IssueSchema.parse({ ...baseIssue, requester_id: 42 }).requester_id).toBeUndefined();
+// KB-HOOK: workspace knowledge base schema tests
+describe("Knowledge schemas", () => {
+  const treeEndpoint = { endpoint: "GET /api/workspaces/{id}/knowledge/tree" };
+  const fileEndpoint = { endpoint: "GET /api/workspaces/{id}/knowledge/file" };
+
+  it("defaults optional tree fields and keeps entries", () => {
+    const parsed = KnowledgeTreeResponseSchema.parse({
+      repo_url: "https://github.com/acme/kb.git",
+      entries: [{ path: "README.md", type: "blob" }],
+    });
+    expect(parsed.ref).toBe("");
+    expect(parsed.browse_url).toBe("");
+    expect(parsed.entries).toEqual([{ path: "README.md", type: "blob" }]);
+  });
+
+  it("degrades a malformed tree response via parseWithFallback", () => {
+    expect(
+      parseWithFallback(null, KnowledgeTreeResponseSchema, EMPTY_KNOWLEDGE_TREE, treeEndpoint),
+    ).toEqual(EMPTY_KNOWLEDGE_TREE);
+    expect(
+      parseWithFallback({ entries: "nope" }, KnowledgeTreeResponseSchema, EMPTY_KNOWLEDGE_TREE, treeEndpoint),
+    ).toEqual(EMPTY_KNOWLEDGE_TREE);
+  });
+
+  it("defaults optional file fields", () => {
+    const parsed = KnowledgeFileResponseSchema.parse({ path: "README.md", content: "# hi" });
+    expect(parsed.media).toBe("text");
+    expect(parsed.truncated).toBe(false);
+    expect(parsed.size).toBe(0);
+    expect(parsed.content).toBe("# hi");
+  });
+
+  it("degrades a malformed file response via parseWithFallback", () => {
+    expect(
+      parseWithFallback("oops", KnowledgeFileResponseSchema, EMPTY_KNOWLEDGE_FILE, fileEndpoint),
+    ).toEqual(EMPTY_KNOWLEDGE_FILE);
   });
 });
