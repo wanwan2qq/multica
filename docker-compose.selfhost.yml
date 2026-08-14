@@ -200,6 +200,10 @@ services:
       # points it at another registry's index.json.
       MULTICA_THEME_STORE: ${MULTICA_THEME_STORE:-}
       MULTICA_THEME_REGISTRY_URL: ${MULTICA_THEME_REGISTRY_URL:-}
+      # Workspace knowledge page: read GitHub / Gitea / GitLab remotes.
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+      KNOWLEDGE_GIT_TOKEN: ${KNOWLEDGE_GIT_TOKEN:-}
+      KNOWLEDGE_GIT_PROVIDER: ${KNOWLEDGE_GIT_PROVIDER:-}
       # WeCom smart-bot integration. MULTICA_WECOM_SECRET_KEY is the
       # opt-in: unset = integration disabled. It encrypts each installation's
       # smart-bot secret at rest. The server needs it to unseal a bot's
