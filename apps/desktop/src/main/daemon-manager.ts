@@ -60,6 +60,7 @@ import {
 } from "./daemon-auth-probe";
 import { daemonSpawnEnv } from "./daemon-spawn-env";
 import { focusEnvironmentAt, type FocusEnvironmentResult } from "./environment-focus";
+import { isUpdateInstallInProgress } from "./updater";
 
 const POLL_INTERVAL_MS = 5_000;
 const PREFS_PATH = join(homedir(), ".multica", "desktop_prefs.json");
@@ -1696,7 +1697,8 @@ export function setupDaemonManager(
   });
   app.on("before-quit", (event) => {
     // The Windows updater registers first and owns its pending or approved quit.
-    if (event.defaultPrevented) return;
+    // Once the installer itself owns the quit, leave the daemon to it as well.
+    if (event.defaultPrevented || isUpdateInstallInProgress()) return;
     if (desiredRunningBeforeUpdateStop !== null) {
       setDesiredDaemonRunning(false);
       stopPolling();
