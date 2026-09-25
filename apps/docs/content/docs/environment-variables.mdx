@@ -202,7 +202,7 @@ The auth rate limits require `REDIS_URL`; without it, the startup log notes that
 | Plugins | `MULTICA_PLUGIN_DIR` | Optional absolute directory used to publish local plugin bundles during development |
 | Theme store | `MULTICA_THEME_STORE` | On by default, reading the official [multica-themes](https://github.com/multica-ai/multica-themes) registry; `off` turns the community theme store off and stops every registry request |
 | Theme store | `MULTICA_THEME_REGISTRY_URL` | Another registry's `index.json`, such as a fork of the official one; see [Themes and appearance](/themes#self-hosting) |
-| Knowledge browse | `KNOWLEDGE_GIT_TOKEN` | PAT for private Gitea / Forgejo / GitLab knowledge repos (`read_api` + `read_repository` on GitLab) |
+| Knowledge browse | `KNOWLEDGE_GIT_TOKEN` | Fallback PAT for private Gitea / Forgejo / GitLab knowledge repos (`read_api` + `read_repository` on GitLab). A token saved in Settings → Repositories overrides this per workspace |
 | Knowledge browse | `KNOWLEDGE_GIT_PROVIDER` | Optional override; set `gitlab` for two-segment GitLab URLs. Nested `group/sub/project` paths are detected automatically |
 | Knowledge browse | `GITHUB_TOKEN` | Optional GitHub token when the knowledge repo is a private GitHub repository |
 
