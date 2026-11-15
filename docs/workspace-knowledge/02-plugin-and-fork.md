@@ -25,10 +25,14 @@
 
 | 文件 | 改动量 | 作用 |
 |------|--------|------|
-| **新建** `packages/views/layout/plugin-nav-items.ts` | ~20 行 | 导出额外侧栏项 |
-| `packages/views/layout/app-sidebar.tsx` | ~5 行 | concat 上述列表 |
+| `packages/core/paths/spaces.ts` | 1 行 | 把 `knowledge` 归入 `team` 空间 |
+| `packages/views/layout/panels/team-panel.tsx` | ~6 行 | Resources 区加知识库入口行 |
 | Web / Desktop 各加 `/{slug}/knowledge` | 平台接线 | 渲染 `packages/kb` |
 | `server/internal/handler/reserved_slugs.json` + `pnpm generate:reserved-slugs` | 1 个词 `knowledge` | 避免与工作区 slug 冲突 |
+
+> v0.8/v0.9 起侧栏由 app rail + space panel 组成，旧的 `app-sidebar.tsx` 与
+> `plugin-nav-items.ts` 挂载方式已随上游删除；新页面还要在 `route-icons.ts`
+> 的 `WORKSPACE_PAGES` 注册（`spaces.test.ts` / `route-icons.test.ts` 会检查）。
 
 **禁止**为知识库修改：
 
@@ -61,7 +65,7 @@ Skill 文本优先作为 **工作区 Skill** 在运行时的 Multica 里创建�
 ```bash
 git fetch upstream
 git rebase upstream/main
-# 若冲突，优先只会出现在 app-sidebar.tsx / reserved_slugs.json
+# 若冲突，优先只会出现在 team-panel.tsx / spaces.ts / reserved_slugs.json
 ```
 
 约定：

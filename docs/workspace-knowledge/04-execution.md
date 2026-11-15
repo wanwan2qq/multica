@@ -81,11 +81,15 @@
 ### 步骤
 
 1. 新建 `packages/views/knowledge/`（目录树 + Markdown 预览，只读）。  
-2. 新建 `packages/views/layout/plugin-nav-items.ts`，导出知识库导航项。  
-3. `app-sidebar.tsx` concat 该列表（`KB-HOOK` 注释）。  
+2. 在 `packages/core/paths/spaces.ts` 把 `knowledge` 归入 `team` 空间（`SPACE_BY_SEGMENT`）。  
+3. 在 `packages/views/layout/panels/team-panel.tsx` 的 Resources 区加一行入口（`KB-HOOK` 注释）。  
 4. `reserved_slugs.json` 增加 `knowledge`，执行 `pnpm generate:reserved-slugs`。  
 5. Web / Desktop 增加 `/{slug}/knowledge`。  
 6. 后端 `GET .../knowledge/tree` 与 `.../knowledge/file` 读 **Git 远程默认分支**（GitHub / Gitea / Forgejo API）。不 clone 到 Multica 服务器，也不读任何成员本机。
+
+> v0.8 起上游用 app rail + space panel 取代了单一侧栏（`app-sidebar.tsx` 已删除）；
+> 每个路由页还必须在 `route-icons.ts` / `spaces.ts` 注册，否则 `spaces.test.ts` 会失败。
+> `pnpm knip` 现在阻断 CI，新增文件必须被真实引用。
 
 ### 验收
 
