@@ -1399,7 +1399,19 @@
     "duplicate": "Este repositorio ya está añadido.",
     "edit": "Editar",
     "edit_title": "Editar repositorio",
-    "url_label": "URL del repositorio"
+    "url_label": "URL del repositorio",
+    "knowledge_label": "Conocimientos",
+    "knowledge_hint": "Los miembros exploran este repositorio en la página Conocimientos. El primer repositorio de conocimientos de la lista es el predeterminado.",
+    "knowledge_badge": "Conocimientos",
+    "knowledge_token_title": "Token de acceso a conocimientos",
+    "knowledge_token_description": "Los repositorios de conocimientos privados usan un token guardado para este espacio de trabajo. El token permanece en el servidor y no se vuelve a mostrar. Si está vacío, el servidor usa KNOWLEDGE_GIT_TOKEN.",
+    "knowledge_token_placeholder": "Pega un token de acceso de GitLab o Gitea",
+    "knowledge_token_configured": "Hay un token guardado. Si introduces otro, lo reemplazará.",
+    "knowledge_token_save": "Guardar token",
+    "knowledge_token_clear": "Borrar token",
+    "knowledge_token_saved": "Token de acceso a conocimientos guardado",
+    "knowledge_token_cleared": "Token de acceso a conocimientos borrado",
+    "knowledge_token_save_failed": "No se pudo guardar el token de acceso a conocimientos"
   },
   "desktop": {
     "tabs": {
@@ -1428,7 +1440,11 @@
       "up_to_date": "Tienes la última versión.",
       "downloading": "v{{version}} se está descargando en segundo plano: te avisaremos cuando esté lista para instalar.",
       "check_now": "Buscar ahora",
-      "checking": "Comprobando…"
+      "checking": "Comprobando…",
+      "ready_to_install": "v{{version}} está lista: reinicia para instalarla.",
+      "restart_now": "Reiniciar ahora",
+      "restarting": "Reiniciando…",
+      "restart_failed": "No se pudo reiniciar para instalar la actualización. Inténtalo de nuevo o cierra y vuelve a abrir Multica."
     },
     "daemon": {
       "title": "Daemon",
@@ -1504,6 +1520,19 @@
       "reconnect_failed": "No se ha podido reconectar el daemon",
       "try_again_moment": "Inténtalo de nuevo en un momento.",
       "try_again": "Inténtalo de nuevo."
+    },
+    "server_switcher": {
+      "title": "Servidor",
+      "current": "Servidor: {{host}}",
+      "add_new": "Añadir un servidor",
+      "api_url": "Dirección de la API",
+      "web_url": "Dirección web",
+      "label_optional": "Nombre (opcional)",
+      "save_restart": "Guardar y reiniciar",
+      "switching": "Reiniciando…",
+      "remove": "Eliminar",
+      "cancel": "Cancelar",
+      "error_invalid": "No se pudo usar esa dirección. Comprueba ambas URL e inténtalo de nuevo."
     }
   },
   "members": {
