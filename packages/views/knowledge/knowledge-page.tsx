@@ -2,7 +2,18 @@
 
 import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDefaultLayout } from "react-resizable-panels";
-import { AlertCircle, ChevronRight, Copy, Download, ExternalLink, FileQuestion, Library, Maximize2, Minimize2, RefreshCw } from "lucide-react";
+import {
+  AlertCircle,
+  BookOpen as Library,
+  ChevronRight,
+  Copy,
+  Download,
+  ExternalLink,
+  FileQuestion,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
+} from "@multica/ui/icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api, errorCode } from "@multica/core/api";
 import { useWorkspaceId } from "@multica/core/hooks";
@@ -480,7 +491,6 @@ export function KnowledgePage() {
       <CollectionPageHeader
         icon={Library}
         title={t(($) => $.page.title)}
-        description={activeRef || undefined}
         actions={
           <div className="flex items-center gap-2">
             <Button

@@ -2,15 +2,15 @@
 
 import {
   ChevronRight,
+  Code,
   File,
   FileCode,
   FileText,
-  Braces,
   Folder,
   Globe,
   Image,
   Palette,
-} from "lucide-react";
+} from "@multica/ui/icons";
 import { listKnowledgeDirectoryChildren } from "@multica/core/knowledge";
 import { cn } from "@multica/ui/lib/utils";
 import { useT } from "../i18n";
@@ -56,7 +56,7 @@ function fileIconForName(name: string) {
     case "code":
       return FileCode;
     case "config":
-      return Braces;
+      return Code;
     case "image":
       return Image;
     case "style":

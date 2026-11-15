@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { Library } from "lucide-react";
+import { BookOpen as Library } from "@multica/ui/icons";
 import { knowledgeSourceLabel, type KnowledgeSource } from "@multica/core/knowledge";
 import {
   Select,

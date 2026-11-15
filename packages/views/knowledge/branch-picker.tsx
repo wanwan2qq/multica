@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { GitBranch } from "lucide-react";
+import { GitBranch } from "@multica/ui/icons";
 import { useQuery } from "@tanstack/react-query";
 import { knowledgeBranchesOptions } from "@multica/core/knowledge/queries";
 import {

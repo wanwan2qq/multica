@@ -2,24 +2,23 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactElement } from "react";
 import {
-  ChevronRight,
   ChevronDown,
-  FileText,
+  ChevronRight,
+  ChevronUp,
+  Code,
+  Copy,
   File,
   FileCode,
-  Braces,
-  Image,
-  Palette,
-  Globe,
+  FileText,
   Folder,
   FolderOpen,
-  ChevronsDownUp,
-  ChevronsUpDown,
+  Globe,
+  Image,
+  Link2,
+  Palette,
   Search,
   X,
-  Copy,
-  Brackets,
-} from "lucide-react";
+} from "@multica/ui/icons";
 import { cn } from "@multica/ui/lib/utils";
 import { Input } from "@multica/ui/components/ui/input";
 import { Switch } from "@multica/ui/components/ui/switch";
@@ -186,7 +185,7 @@ function TreeNodeContextMenu({
           {t(($) => $.page.copy_path)}
         </ContextMenuItem>
         <ContextMenuItem onClick={() => void copyWikiLink(path)}>
-          <Brackets className="size-3.5" />
+          <Link2 className="size-3.5" />
           {t(($) => $.page.copy_wiki_link)}
         </ContextMenuItem>
       </ContextMenuContent>
@@ -287,7 +286,7 @@ function TreeNodeItem({
       case "code":
         return FileCode;
       case "config":
-        return Braces;
+        return Code;
       case "image":
         return Image;
       case "style":
@@ -503,9 +502,9 @@ export function KnowledgeTree({
           title={allExpanded ? t(($) => $.page.collapse_all) : t(($) => $.page.expand_all)}
         >
           {allExpanded ? (
-            <ChevronsDownUp className="h-3.5 w-3.5" />
+            <ChevronUp className="h-3.5 w-3.5" />
           ) : (
-            <ChevronsUpDown className="h-3.5 w-3.5" />
+            <ChevronDown className="h-3.5 w-3.5" />
           )}
         </button>
       </div>
