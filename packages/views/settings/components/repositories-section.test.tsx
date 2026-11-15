@@ -189,7 +189,7 @@ describe("RepositoriesSection", () => {
 
   it("marks a repository as a knowledge source", async () => {
     const user = userEvent.setup();
-    render(<RepositoriesSection />, { wrapper: Wrapper });
+    render(<RepositoriesSection connection={connection} />, { wrapper: Wrapper });
 
     await user.click(
       screen.getByRole("button", { name: /Actions for https:\/\/github.com\/multica-ai\/multica/ }),

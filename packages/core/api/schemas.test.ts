@@ -2537,6 +2537,9 @@ describe("Issue requester compatibility", () => {
     expect(IssueSchema.parse({ ...baseIssue, requester_id: null }).requester_id).toBeNull();
     expect(IssueSchema.parse({ ...baseIssue, requester_id: "member" }).requester_id).toBe("member");
     expect(IssueSchema.parse({ ...baseIssue, requester_id: 42 }).requester_id).toBeUndefined();
+  });
+});
+
 // KB-HOOK: workspace knowledge base schema tests
 describe("Knowledge schemas", () => {
   const treeEndpoint = { endpoint: "GET /api/workspaces/{id}/knowledge/tree" };
