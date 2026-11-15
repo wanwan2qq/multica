@@ -2,7 +2,13 @@
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+// The module reads `app.getPath` for its default paths; the tests below pass
+// explicit ones. Upstream's electron guard requires this mock.
+vi.mock("electron", () => ({
+  app: { getPath: () => "/tmp/multica-server-config-test" },
+}));
+
 import { parseRuntimeConfig } from "../shared/runtime-config";
 import {
   readKnownServers,

@@ -1,6 +1,12 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+// Path derivation only; `app` is consulted by the packaged-app guards, which
+// these cases never reach. Upstream's electron guard requires the mock.
+vi.mock("electron", () => ({
+  app: { isPackaged: false, getPath: () => "/tmp/multica-updater-test" },
+}));
 import {
   darwinInstalledAppBundlePath,
   darwinUpdateZipPath,

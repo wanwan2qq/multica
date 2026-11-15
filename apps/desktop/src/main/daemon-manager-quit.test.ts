@@ -16,6 +16,7 @@ const context = vi.hoisted(() => ({
 }));
 vi.mock("electron", () => ({
   app: {
+    getVersion: () => "0.9.0",
     getAppPath: () => "/test/desktop", getPreferredSystemLanguages: () => [context.locale],
     on: (_event: string, handler: (event: { preventDefault: () => void }) => void) => { context.beforeQuit = handler; },
     quit: context.quit, emit: context.emit,
@@ -25,6 +26,20 @@ vi.mock("electron", () => ({
   ipcMain: {
     handle: (name: string, handler: (...args: unknown[]) => unknown) => { context.handlers.set(name, handler); },
     on: vi.fn(),
+  },
+}));
+// The daemon manager consults the updater's install flags on quit; stub the
+// package so importing it never constructs a real AppUpdater.
+vi.mock("electron-updater", () => ({
+  autoUpdater: {
+    autoDownload: false,
+    channel: null as string | null,
+    allowDowngrade: true,
+    on: vi.fn(),
+    once: vi.fn(),
+    checkForUpdates: vi.fn(async () => ({ isUpdateAvailable: false })),
+    downloadUpdate: vi.fn(),
+    quitAndInstall: vi.fn(),
   },
 }));
 vi.mock("child_process", () => ({ execFile: context.exec }));

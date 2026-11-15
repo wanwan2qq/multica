@@ -175,7 +175,7 @@ describe("installDownloadedUpdateAndQuit", () => {
   });
 
   it("routes updater:install IPC through installDownloadedUpdateAndQuit", async () => {
-    setupAutoUpdater(() => null);
+    setupAutoUpdater(() => []);
 
     await invokeIpc("updater:install");
 
