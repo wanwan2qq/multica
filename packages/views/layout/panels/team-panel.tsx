@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowUpRight, BarChart3, BookOpenText, Bot, MessageSquare, Monitor, Plus, User, UserPlus, Users } from "@multica/ui/icons";
+import { ArrowUpRight, BarChart3, BookOpenText, BookOpen, Bot, MessageSquare, Monitor, Plus, User, UserPlus, Users } from "@multica/ui/icons";
 import { DropdownMenuItem } from "@multica/ui/components/ui/dropdown-menu";
 import { cn } from "@multica/ui/lib/utils";
 import { ActorAvatar } from "@multica/ui/components/common/actor-avatar";
@@ -425,6 +425,13 @@ export function TeamPanel() {
               label={t(($) => $.nav.skills)}
               active={isPathWithin(pathname, p.skills())}
               trailing={<PanelCount value={skills.length} />}
+            />
+            {/* KB-HOOK: fork-contributed resource (workspace knowledge base). */}
+            <PanelLink
+              href={p.knowledge()}
+              icon={<BookOpen />}
+              label={t(($) => $.nav.knowledge)}
+              active={isPathWithin(pathname, p.knowledge())}
             />
             <PanelLink
               href={p.runtimes()}

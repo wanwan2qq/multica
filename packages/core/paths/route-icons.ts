@@ -32,8 +32,8 @@ export type RouteIconName =
   | "BarChart3"
   | "Monitor"
   | "Server"
+  | "BookOpen"
   | "BookOpenText"
-  | "Library"
   | "Settings"
   | "File"
   | "FileText"
@@ -104,7 +104,7 @@ export const WORKSPACE_PAGES: Record<WorkspacePageKey, WorkspacePage> = {
   usage: { segment: "usage", icon: "BarChart3", navKey: "usage" },
   runtimes: { segment: "runtimes", icon: "Monitor", navKey: "runtimes" },
   skills: { segment: "skills", icon: "BookOpenText", navKey: "skills" },
-  knowledge: { segment: "knowledge", icon: "Library", navKey: "knowledge" },
+  knowledge: { segment: "knowledge", icon: "BookOpen", navKey: "knowledge" },
   settings: { segment: "settings", icon: "Settings", navKey: "settings" },
 };
 

@@ -38,6 +38,8 @@ const SPACE_BY_SEGMENT: Record<string, AppSpaceId> = {
   skills: "team",
   runtimes: "team",
   usage: "team",
+  // KB-HOOK: the workspace knowledge base lives under Team's Resources rows.
+  knowledge: "team",
   chat: "chat",
   autopilots: "autopilots",
   settings: "settings",
