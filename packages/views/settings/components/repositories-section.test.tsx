@@ -15,7 +15,8 @@ const workspaceRef = vi.hoisted(() => ({
     id: "workspace-1",
     name: "Test Workspace",
     slug: "test-workspace",
-    repos: [] as { url: string; description?: string }[],
+    repos: [] as { url: string; description?: string; knowledge?: boolean }[],
+    knowledge_git_tokens_configured: [] as string[],
   },
 }));
 const roleRef = vi.hoisted(() => ({
@@ -124,6 +125,7 @@ beforeEach(() => {
     name: "Test Workspace",
     slug: "test-workspace",
     repos: [{ url: "https://github.com/multica-ai/multica", description: "Main app" }],
+    knowledge_git_tokens_configured: [],
   };
   roleRef.current = "owner";
   githubRef.current = {
@@ -212,8 +214,77 @@ describe("RepositoriesSection", () => {
     });
   });
 
-  it("refuses a repository that is already listed under another URL form", async () => {
+  it("saves a per-repository access token with the repository", async () => {
     const user = userEvent.setup();
+    render(<RepositoriesSection connection={connection} />, { wrapper: Wrapper });
+
+    await user.click(
+      screen.getByRole("button", { name: /Actions for https:\/\/github.com\/multica-ai\/multica/ }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit repository" });
+    await user.click(within(dialog).getByRole("checkbox", { name: "Knowledge base" }));
+    await user.type(within(dialog).getByLabelText("Access token"), "glpat-repo");
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(mockUpdateWorkspace).toHaveBeenCalledWith("workspace-1", {
+        repos: [
+          {
+            url: "https://github.com/multica-ai/multica",
+            description: "Main app",
+            knowledge: true,
+          },
+        ],
+        knowledge_git_tokens: {
+          "https://github.com/multica-ai/multica": "glpat-repo",
+        },
+      });
+    });
+  });
+
+  it("clears a saved repository token from the dialog", async () => {
+    workspaceRef.current.repos = [
+      {
+        url: "https://github.com/multica-ai/multica",
+        description: "Main app",
+        knowledge: true,
+      },
+    ];
+    workspaceRef.current.knowledge_git_tokens_configured = [
+      "https://github.com/multica-ai/multica",
+    ];
+    const user = userEvent.setup();
+    render(<RepositoriesSection connection={connection} />, { wrapper: Wrapper });
+
+    expect(screen.getByText("Token")).toBeInTheDocument();
+
+    await user.click(
+      screen.getByRole("button", { name: /Actions for https:\/\/github.com\/multica-ai\/multica/ }),
+    );
+    await user.click(await screen.findByRole("menuitem", { name: "Edit" }));
+    const dialog = await screen.findByRole("dialog", { name: "Edit repository" });
+    await user.click(within(dialog).getByRole("button", { name: "Clear token" }));
+    expect(
+      within(dialog).getByText("This repository's token will be cleared when you save."),
+    ).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Save" }));
+
+    await waitFor(() => {
+      expect(mockUpdateWorkspace).toHaveBeenCalledWith("workspace-1", {
+        repos: [
+          {
+            url: "https://github.com/multica-ai/multica",
+            description: "Main app",
+            knowledge: true,
+          },
+        ],
+        knowledge_git_tokens: { "https://github.com/multica-ai/multica": "" },
+      });
+    });
+  });
+
+  it("refuses a repository that is already listed under another URL form", async () => {    const user = userEvent.setup();
     render(<RepositoriesSection connection={connection} />, { wrapper: Wrapper });
 
     await openAddMenu(user);

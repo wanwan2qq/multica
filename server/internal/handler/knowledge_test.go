@@ -234,16 +234,70 @@ func TestKnowledgeTokenFromContextOverridesEnv(t *testing.T) {
 }
 
 func TestRedactKnowledgeGitTokenJSON(t *testing.T) {
-	raw := []byte(`{"theme":"dark","knowledge_git_token":"secret"}`)
+	raw := []byte(`{"theme":"dark","knowledge_git_token":"secret","knowledge_git_tokens":{"https://git.example/a.git":"repo-secret"}}`)
 	out := redactKnowledgeGitTokenJSON(raw)
-	if strings.Contains(string(out), "secret") || strings.Contains(string(out), "knowledge_git_token") {
-		t.Fatalf("token leaked: %s", out)
+	for _, leaked := range []string{"secret", "repo-secret", knowledgeGitTokenSettingsKey, knowledgeGitTokensSettingsKey} {
+		if strings.Contains(string(out), leaked) {
+			t.Fatalf("%q leaked: %s", leaked, out)
+		}
 	}
 	if !strings.Contains(string(out), "dark") {
 		t.Fatalf("other settings dropped: %s", out)
 	}
 	if got := knowledgeGitTokenFromSettings(raw); got != "secret" {
 		t.Fatalf("token = %q", got)
+	}
+	if got := knowledgeGitTokensFromSettings(raw)["https://git.example/a.git"]; got != "repo-secret" {
+		t.Fatalf("repository token = %q", got)
+	}
+}
+
+func TestKnowledgeGitTokensFromSettings(t *testing.T) {
+	settings := []byte(`{"knowledge_git_tokens":{
+		" https://git.example/a.git ":" token-a ",
+		"https://git.example/b.git":"token-b",
+		"https://git.example/empty.git":"",
+		" ":"orphan"
+	}}`)
+	tokens := knowledgeGitTokensFromSettings(settings)
+	if len(tokens) != 2 {
+		t.Fatalf("tokens = %#v, want 2 entries", tokens)
+	}
+	if tokens["https://git.example/a.git"] != "token-a" {
+		t.Fatalf("trimmed entry = %#v", tokens)
+	}
+	if tokens["https://git.example/b.git"] != "token-b" {
+		t.Fatalf("entry = %#v", tokens)
+	}
+
+	for name, raw := range map[string][]byte{
+		"absent":        []byte(`{"theme":"dark"}`),
+		"empty blob":    nil,
+		"bad json":      []byte(`not json`),
+		"not an object": []byte(`[]`),
+		"empty map":     []byte(`{"knowledge_git_tokens":{}}`),
+	} {
+		if got := knowledgeGitTokensFromSettings(raw); got != nil {
+			t.Fatalf("%s: got %#v, want nil", name, got)
+		}
+	}
+}
+
+func TestKnowledgeTokenForRepoPrefersRepositoryToken(t *testing.T) {
+	repoA := "https://git.example/team/a.git"
+	tokens := map[string]string{repoA: "repo-token"}
+
+	if got := knowledgeTokenForRepo(repoA, tokens, "workspace-token"); got != "repo-token" {
+		t.Fatalf("repository token = %q", got)
+	}
+	if got := knowledgeTokenForRepo("https://git.example/team/b.git", tokens, "workspace-token"); got != "workspace-token" {
+		t.Fatalf("fallback = %q", got)
+	}
+	if got := knowledgeTokenForRepo("https://git.example/team/b.git", nil, ""); got != "" {
+		t.Fatalf("no credential = %q", got)
+	}
+	if got := knowledgeTokenForRepo(repoA, map[string]string{repoA: "  "}, "workspace-token"); got != "workspace-token" {
+		t.Fatalf("blank repository token = %q", got)
 	}
 }
 

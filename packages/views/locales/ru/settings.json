@@ -1424,15 +1424,21 @@
     "knowledge_label": "База знаний",
     "knowledge_hint": "Участники просматривают этот репозиторий на странице «База знаний». Первый репозиторий знаний в списке используется по умолчанию.",
     "knowledge_badge": "Знания",
-    "knowledge_token_title": "Токен доступа к базе знаний",
-    "knowledge_token_description": "Для приватных репозиториев знаний используется токен, сохранённый для этого рабочего пространства. Токен хранится на сервере и больше не показывается. Если поле пустое, сервер использует KNOWLEDGE_GIT_TOKEN.",
+    "knowledge_token_title": "Токен доступа к базе знаний по умолчанию",
+    "knowledge_token_description": "Используется репозиториями знаний без собственного токена. Токен хранится на сервере и больше не показывается; если поле пустое, сервер использует KNOWLEDGE_GIT_TOKEN.",
     "knowledge_token_placeholder": "Вставьте токен доступа GitLab или Gitea",
     "knowledge_token_configured": "Токен сохранён. Новый токен заменит его.",
     "knowledge_token_save": "Сохранить токен",
     "knowledge_token_clear": "Очистить токен",
     "knowledge_token_saved": "Токен доступа к базе знаний сохранён",
     "knowledge_token_cleared": "Токен доступа к базе знаний очищен",
-    "knowledge_token_save_failed": "Не удалось сохранить токен доступа к базе знаний"
+    "knowledge_token_save_failed": "Не удалось сохранить токен доступа к базе знаний",
+    "knowledge_token_badge": "Токен",
+    "knowledge_repo_token_label": "Токен доступа",
+    "knowledge_repo_token_placeholder": "Вставьте токен этого репозитория",
+    "knowledge_repo_token_configured": "Для этого репозитория сохранён токен.",
+    "knowledge_repo_token_clear": "Очистить токен",
+    "knowledge_repo_token_clear_pending": "При сохранении токен этого репозитория будет очищен."
   },
   "desktop": {
     "tabs": {

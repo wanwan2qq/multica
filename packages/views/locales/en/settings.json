@@ -1403,15 +1403,21 @@
     "knowledge_label": "Knowledge base",
     "knowledge_hint": "Members browse this repository on the Knowledge page. The first knowledge repository in the list is the default.",
     "knowledge_badge": "Knowledge",
-    "knowledge_token_title": "Knowledge access token",
-    "knowledge_token_description": "Private knowledge repositories use a token saved for this workspace. The token stays on the server and is never shown again. When this is empty, the server falls back to KNOWLEDGE_GIT_TOKEN.",
+    "knowledge_token_title": "Default knowledge access token",
+    "knowledge_token_description": "Used by knowledge repositories that have no token of their own. The token stays on the server and is never shown again; when this is empty, the server falls back to KNOWLEDGE_GIT_TOKEN.",
     "knowledge_token_placeholder": "Paste a GitLab or Gitea access token",
     "knowledge_token_configured": "A token is saved. Entering a new one replaces it.",
     "knowledge_token_save": "Save token",
     "knowledge_token_clear": "Clear token",
     "knowledge_token_saved": "Knowledge access token saved",
     "knowledge_token_cleared": "Knowledge access token cleared",
-    "knowledge_token_save_failed": "Couldn't save the knowledge access token"
+    "knowledge_token_save_failed": "Couldn't save the knowledge access token",
+    "knowledge_token_badge": "Token",
+    "knowledge_repo_token_label": "Access token",
+    "knowledge_repo_token_placeholder": "Paste this repository's token",
+    "knowledge_repo_token_configured": "A token is saved for this repository.",
+    "knowledge_repo_token_clear": "Clear token",
+    "knowledge_repo_token_clear_pending": "This repository's token will be cleared when you save."
   },
   "desktop": {
     "tabs": {

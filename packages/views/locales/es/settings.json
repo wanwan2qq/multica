@@ -1403,15 +1403,21 @@
     "knowledge_label": "Conocimientos",
     "knowledge_hint": "Los miembros exploran este repositorio en la página Conocimientos. El primer repositorio de conocimientos de la lista es el predeterminado.",
     "knowledge_badge": "Conocimientos",
-    "knowledge_token_title": "Token de acceso a conocimientos",
-    "knowledge_token_description": "Los repositorios de conocimientos privados usan un token guardado para este espacio de trabajo. El token permanece en el servidor y no se vuelve a mostrar. Si está vacío, el servidor usa KNOWLEDGE_GIT_TOKEN.",
+    "knowledge_token_title": "Token de acceso a conocimientos predeterminado",
+    "knowledge_token_description": "Lo usan los repositorios de conocimientos que no tienen un token propio. El token permanece en el servidor y no se vuelve a mostrar; si está vacío, el servidor usa KNOWLEDGE_GIT_TOKEN.",
     "knowledge_token_placeholder": "Pega un token de acceso de GitLab o Gitea",
     "knowledge_token_configured": "Hay un token guardado. Si introduces otro, lo reemplazará.",
     "knowledge_token_save": "Guardar token",
     "knowledge_token_clear": "Borrar token",
     "knowledge_token_saved": "Token de acceso a conocimientos guardado",
     "knowledge_token_cleared": "Token de acceso a conocimientos borrado",
-    "knowledge_token_save_failed": "No se pudo guardar el token de acceso a conocimientos"
+    "knowledge_token_save_failed": "No se pudo guardar el token de acceso a conocimientos",
+    "knowledge_token_badge": "Token",
+    "knowledge_repo_token_label": "Token de acceso",
+    "knowledge_repo_token_placeholder": "Pega el token de este repositorio",
+    "knowledge_repo_token_configured": "Hay un token guardado para este repositorio.",
+    "knowledge_repo_token_clear": "Borrar token",
+    "knowledge_repo_token_clear_pending": "El token de este repositorio se borrará al guardar."
   },
   "desktop": {
     "tabs": {

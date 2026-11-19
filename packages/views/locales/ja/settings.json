@@ -1392,15 +1392,21 @@
     "knowledge_label": "ナレッジとして使う",
     "knowledge_hint": "メンバーはこのリポジトリをナレッジページで閲覧します。一覧の最初のナレッジが既定のソースです。",
     "knowledge_badge": "ナレッジ",
-    "knowledge_token_title": "ナレッジのアクセストークン",
-    "knowledge_token_description": "非公開のナレッジリポジトリはワークスペースごとのトークンを使います。トークンはサーバーにだけ保存され、再表示されません。未設定のときはサーバーの KNOWLEDGE_GIT_TOKEN を使います。",
+    "knowledge_token_title": "既定のナレッジアクセストークン",
+    "knowledge_token_description": "専用のトークンがないナレッジリポジトリで使います。トークンはサーバーに保存され、再表示されません。空の場合はサーバーが KNOWLEDGE_GIT_TOKEN を使います。",
     "knowledge_token_placeholder": "GitLab または Gitea のアクセストークンを貼り付け",
     "knowledge_token_configured": "トークンは保存済みです。新しい値を入力すると置き換わります。",
     "knowledge_token_save": "トークンを保存",
     "knowledge_token_clear": "トークンを消去",
     "knowledge_token_saved": "ナレッジのアクセストークンを保存しました",
     "knowledge_token_cleared": "ナレッジのアクセストークンを消去しました",
-    "knowledge_token_save_failed": "ナレッジのアクセストークンを保存できませんでした"
+    "knowledge_token_save_failed": "ナレッジのアクセストークンを保存できませんでした",
+    "knowledge_token_badge": "トークン",
+    "knowledge_repo_token_label": "アクセストークン",
+    "knowledge_repo_token_placeholder": "このリポジトリのトークンを貼り付け",
+    "knowledge_repo_token_configured": "このリポジトリのトークンは保存済みです。",
+    "knowledge_repo_token_clear": "トークンを削除",
+    "knowledge_repo_token_clear_pending": "保存するとこのリポジトリのトークンが削除されます。"
   },
   "desktop": {
     "tabs": {

@@ -23,9 +23,14 @@ var knowledgeDownloadHTTPClient = &http.Client{Timeout: 5 * time.Minute}
 var errKnowledgeFileNotFound = errors.New("knowledge file not found")
 
 // knowledgeGitTokenSettingsKey is the workspace-settings field that holds a
-// per-workspace Git credential for knowledge browse. It is write-only: API and
-// daemon payloads strip it and report only whether one is set.
+// workspace-wide Git credential for knowledge browse. It is write-only: API
+// and daemon payloads strip it and report only whether one is set.
 const knowledgeGitTokenSettingsKey = "knowledge_git_token"
+
+// knowledgeGitTokensSettingsKey holds per-repository credentials, keyed by the
+// exact repository URL in the workspace repo list. Write-only for the same
+// reason as the workspace-wide token, and it wins over it for its repository.
+const knowledgeGitTokensSettingsKey = "knowledge_git_tokens"
 
 type knowledgeTokenCtxKey struct{}
 
@@ -54,8 +59,46 @@ func knowledgeGitTokenFromSettings(raw []byte) string {
 	return strings.TrimSpace(token)
 }
 
-// redactKnowledgeGitTokenJSON removes the credential before settings leave the
-// process. Non-object settings are returned unchanged.
+// knowledgeGitTokensFromSettings reads the per-repository credentials. Entries
+// without a URL or a token are dropped so an empty string in a payload cannot
+// masquerade as a stored credential.
+func knowledgeGitTokensFromSettings(raw []byte) map[string]string {
+	if len(raw) == 0 {
+		return nil
+	}
+	var settings struct {
+		Tokens map[string]string `json:"knowledge_git_tokens"`
+	}
+	if err := json.Unmarshal(raw, &settings); err != nil {
+		return nil
+	}
+	out := make(map[string]string, len(settings.Tokens))
+	for repoURL, token := range settings.Tokens {
+		repoURL = strings.TrimSpace(repoURL)
+		token = strings.TrimSpace(token)
+		if repoURL == "" || token == "" {
+			continue
+		}
+		out[repoURL] = token
+	}
+	if len(out) == 0 {
+		return nil
+	}
+	return out
+}
+
+// knowledgeTokenForRepo resolves the credential for one selected repository:
+// its own token first, then the workspace-wide one (which callers let fall
+// through to KNOWLEDGE_GIT_TOKEN).
+func knowledgeTokenForRepo(repoURL string, repoTokens map[string]string, fallback string) string {
+	if token := strings.TrimSpace(repoTokens[repoURL]); token != "" {
+		return token
+	}
+	return fallback
+}
+
+// redactKnowledgeGitTokenJSON removes the credentials before settings leave
+// the process. Non-object settings are returned unchanged.
 func redactKnowledgeGitTokenJSON(raw []byte) []byte {
 	if len(raw) == 0 {
 		return raw
@@ -64,10 +107,13 @@ func redactKnowledgeGitTokenJSON(raw []byte) []byte {
 	if err := json.Unmarshal(raw, &settings); err != nil {
 		return raw
 	}
-	if _, ok := settings[knowledgeGitTokenSettingsKey]; !ok {
+	_, hasToken := settings[knowledgeGitTokenSettingsKey]
+	_, hasTokens := settings[knowledgeGitTokensSettingsKey]
+	if !hasToken && !hasTokens {
 		return raw
 	}
 	delete(settings, knowledgeGitTokenSettingsKey)
+	delete(settings, knowledgeGitTokensSettingsKey)
 	out, err := json.Marshal(settings)
 	if err != nil {
 		return raw

@@ -1403,15 +1403,21 @@
     "knowledge_label": "Base de connaissances",
     "knowledge_hint": "Les membres consultent ce dépôt dans la page Connaissances. Le premier dépôt de connaissances de la liste est la source par défaut.",
     "knowledge_badge": "Connaissances",
-    "knowledge_token_title": "Jeton d'accès à la base de connaissances",
-    "knowledge_token_description": "Les dépôts de connaissances privés utilisent un jeton enregistré pour cet espace de travail. Le jeton reste sur le serveur et n'est plus jamais affiché. S'il est vide, le serveur utilise KNOWLEDGE_GIT_TOKEN.",
+    "knowledge_token_title": "Jeton d'accès aux connaissances par défaut",
+    "knowledge_token_description": "Utilisé par les dépôts de connaissances qui n'ont pas leur propre jeton. Le jeton reste sur le serveur et n'est plus affiché ; vide, le serveur utilise KNOWLEDGE_GIT_TOKEN.",
     "knowledge_token_placeholder": "Coller un jeton d'accès GitLab ou Gitea",
     "knowledge_token_configured": "Un jeton est enregistré. Saisir une nouvelle valeur le remplace.",
     "knowledge_token_save": "Enregistrer le jeton",
     "knowledge_token_clear": "Effacer le jeton",
     "knowledge_token_saved": "Jeton d'accès aux connaissances enregistré",
     "knowledge_token_cleared": "Jeton d'accès aux connaissances effacé",
-    "knowledge_token_save_failed": "Impossible d'enregistrer le jeton d'accès aux connaissances"
+    "knowledge_token_save_failed": "Impossible d'enregistrer le jeton d'accès aux connaissances",
+    "knowledge_token_badge": "Jeton",
+    "knowledge_repo_token_label": "Jeton d'accès",
+    "knowledge_repo_token_placeholder": "Collez le jeton de ce dépôt",
+    "knowledge_repo_token_configured": "Un jeton est enregistré pour ce dépôt.",
+    "knowledge_repo_token_clear": "Effacer le jeton",
+    "knowledge_repo_token_clear_pending": "Le jeton de ce dépôt sera effacé à l'enregistrement."
   },
   "desktop": {
     "tabs": {

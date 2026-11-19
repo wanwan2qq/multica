@@ -126,6 +126,10 @@ interface RepositoryDraft {
   url: string;
   description: string;
   knowledge: boolean;
+  /** New access token for this repository; empty keeps or clears per clearToken. */
+  token: string;
+  /** Clear the stored token for this repository when saving. */
+  clearToken: boolean;
 }
 
 /**
@@ -142,6 +146,10 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
   const { role } = useCurrentMember(wsId);
   const canManageWorkspace = role === "owner" || role === "admin";
   const repositories = workspace?.repos ?? EMPTY_REPOSITORIES;
+  const repositoriesWithToken = useMemo(
+    () => new Set(workspace?.knowledge_git_tokens_configured ?? []),
+    [workspace?.knowledge_git_tokens_configured],
+  );
 
   const [draft, setDraft] = useState<RepositoryDraft | null>(null);
   const [saving, setSaving] = useState(false);
@@ -319,11 +327,14 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
     }
   }, [githubPickerOpen, selectedInstallationID, preselectInstallationID, githubRepositoriesQuery.data, githubRepositories, existingRepositoryIdentities]);
 
-  const persist = async (next: WorkspaceRepo[]) => {
+  const persist = async (next: WorkspaceRepo[], repoTokens?: Record<string, string>) => {
     if (!workspace) return false;
     setSaving(true);
     try {
-      const updated = await api.updateWorkspace(workspace.id, { repos: next });
+      const updated = await api.updateWorkspace(workspace.id, {
+        repos: next,
+        ...(repoTokens ? { knowledge_git_tokens: repoTokens } : {}),
+      });
       queryClient.setQueryData(
         workspaceKeys.list(),
         (old: Workspace[] | undefined) =>
@@ -350,6 +361,10 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
         index !== draft?.index &&
         repositoryIdentity(repository.url) === draftIdentity,
     );
+  const draftTokenSourceURL =
+    draft?.index != null ? repositories[draft.index]?.url : undefined;
+  const draftSavedTokenConfigured =
+    !!draftTokenSourceURL && repositoriesWithToken.has(draftTokenSourceURL);
 
   const saveDraft = async () => {
     if (!draft || !draft.url.trim() || draftDuplicate) return;
@@ -364,7 +379,13 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
         : repositories.map((repository, index) =>
             index === draft.index ? entry : repository,
           );
-    if (await persist(next)) setDraft(null);
+    const token = draft.token.trim();
+    const repoTokens = token
+      ? { [entry.url]: token }
+      : draft.clearToken
+        ? { [entry.url]: "" }
+        : undefined;
+    if (await persist(next, repoTokens)) setDraft(null);
   };
 
   const removeRepository = async (index: number) => {
@@ -504,7 +525,14 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() =>
-                  setDraft({ index: null, url: "", description: "", knowledge: false })
+                  setDraft({
+                    index: null,
+                    url: "",
+                    description: "",
+                    knowledge: false,
+                    token: "",
+                    clearToken: false,
+                  })
                 }
               >
                 <Pencil />
@@ -556,6 +584,9 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
                 {repository.knowledge ? (
                   <Badge variant="secondary">{t(($) => $.repositories.knowledge_badge)}</Badge>
                 ) : null}
+                {repository.knowledge && repositoriesWithToken.has(repository.url) ? (
+                  <Badge variant="outline">{t(($) => $.repositories.knowledge_token_badge)}</Badge>
+                ) : null}
                 {canManageWorkspace ? (
                   <DropdownMenu>
                     <DropdownMenuTrigger
@@ -579,6 +610,8 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
                             url: repository.url,
                             description: repository.description ?? "",
                             knowledge: repository.knowledge === true,
+                            token: "",
+                            clearToken: false,
                           })
                         }
                       >
@@ -678,6 +711,57 @@ export function RepositoriesSection({ connection }: { connection: ReturnType<typ
                 {t(($) => $.repositories.knowledge_hint)}
               </p>
             </div>
+            {draft?.knowledge ? (
+              <div className="space-y-1.5">
+                <Label htmlFor="repository-knowledge-token">
+                  {t(($) => $.repositories.knowledge_repo_token_label)}
+                </Label>
+                <Input
+                  id="repository-knowledge-token"
+                  type="password"
+                  autoComplete="off"
+                  spellCheck={false}
+                  className="font-mono text-caption"
+                  value={draft.token}
+                  onChange={(event) => {
+                    const token = event.target.value;
+                    setDraft((current) =>
+                      current
+                        ? { ...current, token, clearToken: token ? false : current.clearToken }
+                        : current,
+                    );
+                  }}
+                  placeholder={t(($) => $.repositories.knowledge_repo_token_placeholder)}
+                />
+                {draftSavedTokenConfigured ? (
+                  draft.clearToken ? (
+                    <p className="text-caption text-muted-foreground">
+                      {t(($) => $.repositories.knowledge_repo_token_clear_pending)}
+                    </p>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="text-caption text-muted-foreground">
+                        {t(($) => $.repositories.knowledge_repo_token_configured)}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() =>
+                          setDraft((current) =>
+                            current
+                              ? { ...current, token: "", clearToken: true }
+                              : current,
+                          )
+                        }
+                      >
+                        {t(($) => $.repositories.knowledge_repo_token_clear)}
+                      </Button>
+                    </div>
+                  )
+                ) : null}
+              </div>
+            ) : null}
             <DialogFooter>
               <Button
                 type="button"

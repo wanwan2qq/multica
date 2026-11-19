@@ -17,6 +17,8 @@ export interface Workspace {
   repos: WorkspaceRepo[];
   /** True when this workspace has a knowledge-browse token. The token is never returned. */
   knowledge_git_token_configured?: boolean;
+  /** Repository URLs that have their own knowledge-browse token. Tokens are never returned. */
+  knowledge_git_tokens_configured?: string[];
   issue_prefix: string;
   avatar_url: string | null;
   created_at: string;

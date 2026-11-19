@@ -1392,15 +1392,21 @@
     "knowledge_label": "用作知識庫",
     "knowledge_hint": "成員在知識庫頁瀏覽這個倉庫。列表裡的第一個知識庫是預設來源。",
     "knowledge_badge": "知識庫",
-    "knowledge_token_title": "知識庫存取令牌",
-    "knowledge_token_description": "私有知識庫按工作區單獨設定。令牌只儲存在伺服器上，儲存後不會回顯。未填寫時仍使用伺服器的 KNOWLEDGE_GIT_TOKEN。",
+    "knowledge_token_title": "預設知識庫存取權杖",
+    "knowledge_token_description": "供沒有個別權杖的知識庫使用。權杖保存在伺服器上且不再顯示；留空時伺服器回退到 KNOWLEDGE_GIT_TOKEN。",
     "knowledge_token_configured": "已設定。輸入新令牌會替換目前的值。",
     "knowledge_token_placeholder": "貼上 GitLab 或 Gitea 存取令牌",
     "knowledge_token_save": "儲存令牌",
     "knowledge_token_saved": "已儲存知識庫存取令牌",
     "knowledge_token_save_failed": "儲存知識庫存取令牌失敗",
     "knowledge_token_clear": "清除令牌",
-    "knowledge_token_cleared": "已清除知識庫存取令牌"
+    "knowledge_token_cleared": "已清除知識庫存取令牌",
+    "knowledge_token_badge": "權杖",
+    "knowledge_repo_token_label": "存取權杖",
+    "knowledge_repo_token_placeholder": "貼上此儲存庫的權杖",
+    "knowledge_repo_token_configured": "此儲存庫已儲存權杖。",
+    "knowledge_repo_token_clear": "清除權杖",
+    "knowledge_repo_token_clear_pending": "儲存後將清除此儲存庫的權杖。"
   },
   "desktop": {
     "tabs": {

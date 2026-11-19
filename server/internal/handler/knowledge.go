@@ -125,7 +125,7 @@ func (h *Handler) loadKnowledgeRepo(w http.ResponseWriter, r *http.Request) (pgt
 // selects the default source. public routes answer missing and unknown with
 // 404 — the capability URL must not describe the workspace's configuration.
 func (h *Handler) loadKnowledgeRepoForWorkspace(ctx context.Context, w http.ResponseWriter, workspaceID pgtype.UUID, requested string, public bool) (workspaceRepoRef, gitRemote, string, bool) {
-	repos, token, ok := h.readWorkspaceRepos(ctx, w, workspaceID, public)
+	repos, repoTokens, fallbackToken, ok := h.readWorkspaceRepos(ctx, w, workspaceID, public)
 	if !ok {
 		return workspaceRepoRef{}, gitRemote{}, "", false
 	}
@@ -149,12 +149,13 @@ func (h *Handler) loadKnowledgeRepoForWorkspace(ctx context.Context, w http.Resp
 		}
 		return workspaceRepoRef{}, gitRemote{}, "", false
 	}
-	return repo, remote, token, true
+	return repo, remote, knowledgeTokenForRepo(repo.URL, repoTokens, fallbackToken), true
 }
 
-// readWorkspaceRepos loads the workspace repository list. The token is the
-// browse credential, never a repository URL.
-func (h *Handler) readWorkspaceRepos(ctx context.Context, w http.ResponseWriter, workspaceID pgtype.UUID, public bool) ([]workspaceRepoRef, string, bool) {
+// readWorkspaceRepos loads the workspace repository list plus its browse
+// credentials: per-repository tokens keyed by the repository's exact URL, and
+// the workspace-wide fallback.
+func (h *Handler) readWorkspaceRepos(ctx context.Context, w http.ResponseWriter, workspaceID pgtype.UUID, public bool) ([]workspaceRepoRef, map[string]string, string, bool) {
 	ws, err := h.Queries.GetWorkspace(ctx, workspaceID)
 	if err != nil {
 		if public {
@@ -162,7 +163,7 @@ func (h *Handler) readWorkspaceRepos(ctx context.Context, w http.ResponseWriter,
 		} else {
 			writeError(w, http.StatusNotFound, "workspace not found")
 		}
-		return nil, "", false
+		return nil, nil, "", false
 	}
 	var repos []workspaceRepoRef
 	if len(ws.Repos) > 0 {
@@ -172,10 +173,10 @@ func (h *Handler) readWorkspaceRepos(ctx context.Context, w http.ResponseWriter,
 			} else {
 				writeError(w, http.StatusInternalServerError, "failed to read workspace repositories")
 			}
-			return nil, "", false
+			return nil, nil, "", false
 		}
 	}
-	return repos, knowledgeGitTokenFromSettings(ws.Settings), true
+	return repos, knowledgeGitTokensFromSettings(ws.Settings), knowledgeGitTokenFromSettings(ws.Settings), true
 }
 
 type knowledgeSourceResponse struct {
@@ -192,7 +193,7 @@ func (h *Handler) GetKnowledgeSources(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	repos, _, ok := h.readWorkspaceRepos(r.Context(), w, workspaceID, false)
+	repos, _, _, ok := h.readWorkspaceRepos(r.Context(), w, workspaceID, false)
 	if !ok {
 		return
 	}

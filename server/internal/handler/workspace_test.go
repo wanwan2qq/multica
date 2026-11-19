@@ -1578,3 +1578,100 @@ func TestUpdateWorkspace_RejectsInvalidIssuePrefix(t *testing.T) {
 		t.Fatalf("issue_prefix changed on a rejected update: %q → %q", before, after)
 	}
 }
+
+// TestUpdateWorkspace_KnowledgeRepoTokens covers the per-repository browse
+// credentials: each repository can carry its own token, the workspace-wide
+// token stays the fallback, credentials never come back in a response, and a
+// repository that leaves the list takes its token with it.
+func TestUpdateWorkspace_KnowledgeRepoTokens(t *testing.T) {
+	ctx := context.Background()
+
+	const slug = "handler-tests-knowledge-repo-tokens"
+	_, _ = testPool.Exec(ctx, `DELETE FROM workspace WHERE slug = $1`, slug)
+
+	wsID := dbfx.Insert(t, "workspace", testutil.Cols{
+		"name":        "Handler Test Knowledge Repo Tokens",
+		"slug":        slug,
+		"description": "UpdateWorkspace per-repository knowledge tokens",
+	})
+
+	dbfx.Exec(t, `
+INSERT INTO member (workspace_id, user_id, role)
+VALUES ($1, $2, 'owner')
+`, wsID, testUserID)
+
+	const repoA = "https://gitlab.corp/team/a.git"
+	const repoB = "https://gitlab.corp/team/b.git"
+	dbfx.Exec(t, `UPDATE workspace SET repos = $1 WHERE id = $2`, []byte(`[
+		{"url":"`+repoA+`","knowledge":true},
+		{"url":"`+repoB+`","knowledge":true}
+	]`), wsID)
+
+	patch := func(body map[string]any) WorkspaceResponse {
+		req := newRequest("PATCH", "/api/workspaces/"+wsID, body)
+		req = withURLParam(req, "id", wsID)
+		var resp WorkspaceResponse
+		testutil.Call(t, testHandler.UpdateWorkspace, req).Want(http.StatusOK).JSON(&resp)
+		return resp
+	}
+
+	// One token per repository; the values are trimmed before storage.
+	resp := patch(map[string]any{
+		"knowledge_git_tokens": map[string]string{repoA: " token-a ", repoB: "token-b"},
+	})
+	if got := resp.KnowledgeGitTokensConfigured; len(got) != 2 || got[0] != repoA || got[1] != repoB {
+		t.Fatalf("configured repositories = %v", got)
+	}
+	if resp.KnowledgeGitTokenConfigured {
+		t.Fatalf("workspace-wide token should stay unset")
+	}
+	settingsJSON, err := json.Marshal(resp.Settings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, leaked := range []string{"token-a", "token-b", knowledgeGitTokensSettingsKey} {
+		if strings.Contains(string(settingsJSON), leaked) {
+			t.Fatalf("%q leaked in response settings: %s", leaked, settingsJSON)
+		}
+	}
+
+	var stored []byte
+	dbfx.QueryRow(t, `SELECT settings FROM workspace WHERE id = $1`, wsID).Scan(&stored)
+	tokens := knowledgeGitTokensFromSettings(stored)
+	if tokens[repoA] != "token-a" || tokens[repoB] != "token-b" {
+		t.Fatalf("stored tokens = %#v", tokens)
+	}
+
+	// An unrelated settings save keeps them.
+	resp = patch(map[string]any{"settings": map[string]any{"theme": "dark"}})
+	if got := resp.KnowledgeGitTokensConfigured; len(got) != 2 {
+		t.Fatalf("configured repositories after settings save = %v", got)
+	}
+
+	// The workspace-wide token is a separate fallback and does not disturb them.
+	resp = patch(map[string]any{"knowledge_git_token": "workspace-token"})
+	if !resp.KnowledgeGitTokenConfigured || len(resp.KnowledgeGitTokensConfigured) != 2 {
+		t.Fatalf("fallback token = %v, repositories = %v", resp.KnowledgeGitTokenConfigured, resp.KnowledgeGitTokensConfigured)
+	}
+	dbfx.QueryRow(t, `SELECT settings FROM workspace WHERE id = $1`, wsID).Scan(&stored)
+	tokens = knowledgeGitTokensFromSettings(stored)
+	if got := knowledgeTokenForRepo(repoB, tokens, knowledgeGitTokenFromSettings(stored)); got != "token-b" {
+		t.Fatalf("repository token should win over the fallback, got %q", got)
+	}
+
+	// An empty value clears one repository's token only.
+	resp = patch(map[string]any{"knowledge_git_tokens": map[string]string{repoA: ""}})
+	if got := resp.KnowledgeGitTokensConfigured; len(got) != 1 || got[0] != repoB {
+		t.Fatalf("configured repositories after clearing a = %v", got)
+	}
+
+	// Dropping the repository prunes its credential.
+	resp = patch(map[string]any{"repos": []map[string]any{{"url": repoA, "knowledge": true}}})
+	if got := resp.KnowledgeGitTokensConfigured; len(got) != 0 {
+		t.Fatalf("configured repositories after dropping b = %v", got)
+	}
+	dbfx.QueryRow(t, `SELECT settings FROM workspace WHERE id = $1`, wsID).Scan(&stored)
+	if tokens := knowledgeGitTokensFromSettings(stored); len(tokens) != 0 {
+		t.Fatalf("stored tokens after dropping the repository = %#v", tokens)
+	}
+}

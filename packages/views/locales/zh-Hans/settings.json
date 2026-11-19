@@ -1392,15 +1392,21 @@
     "knowledge_label": "用作知识库",
     "knowledge_hint": "成员在知识库页浏览这个仓库。列表里的第一个知识库是默认来源。",
     "knowledge_badge": "知识库",
-    "knowledge_token_title": "知识库访问令牌",
-    "knowledge_token_description": "私有知识库按工作区单独配置。令牌只保存在服务器上，保存后不会回显。未填写时仍使用服务器的 KNOWLEDGE_GIT_TOKEN。",
+    "knowledge_token_title": "默认知识库访问令牌",
+    "knowledge_token_description": "供没有单独令牌的知识库使用。令牌保存在服务器上且不再显示；留空时服务器回退到 KNOWLEDGE_GIT_TOKEN。",
     "knowledge_token_placeholder": "粘贴 GitLab 或 Gitea 访问令牌",
     "knowledge_token_configured": "已配置。输入新令牌会替换当前值。",
     "knowledge_token_save": "保存令牌",
     "knowledge_token_clear": "清除令牌",
     "knowledge_token_saved": "已保存知识库访问令牌",
     "knowledge_token_cleared": "已清除知识库访问令牌",
-    "knowledge_token_save_failed": "保存知识库访问令牌失败"
+    "knowledge_token_save_failed": "保存知识库访问令牌失败",
+    "knowledge_token_badge": "令牌",
+    "knowledge_repo_token_label": "访问令牌",
+    "knowledge_repo_token_placeholder": "粘贴此仓库的令牌",
+    "knowledge_repo_token_configured": "此仓库已保存令牌。",
+    "knowledge_repo_token_clear": "清除令牌",
+    "knowledge_repo_token_clear_pending": "保存后将清除此仓库的令牌。"
   },
   "desktop": {
     "tabs": {

@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net/http"
 	"regexp"
+	"sort"
 	"strings"
 	"time"
 
@@ -107,10 +108,13 @@ type WorkspaceResponse struct {
 	AvatarURL   *string `json:"avatar_url"`
 	// KnowledgeGitTokenConfigured reports that this workspace has a browse
 	// credential. The token itself is never serialized.
-	KnowledgeGitTokenConfigured bool    `json:"knowledge_git_token_configured"`
-	CreatedAt                   string  `json:"created_at"`
-	UpdatedAt                   string  `json:"updated_at"`
-	PinnedAt                    *string `json:"pinned_at,omitempty"`
+	KnowledgeGitTokenConfigured bool `json:"knowledge_git_token_configured"`
+	// KnowledgeGitTokensConfigured lists the repositories that have their own
+	// browser credential, by the repository URL the workspace stores.
+	KnowledgeGitTokensConfigured []string `json:"knowledge_git_tokens_configured,omitempty"`
+	CreatedAt                    string   `json:"created_at"`
+	UpdatedAt                    string   `json:"updated_at"`
+	PinnedAt                     *string  `json:"pinned_at,omitempty"`
 }
 
 func (h *Handler) workspaceToResponse(w db.Workspace) WorkspaceResponse {
@@ -122,11 +126,21 @@ func (h *Handler) workspaceToResponse(w db.Workspace) WorkspaceResponse {
 		settings = map[string]any{}
 	}
 	knowledgeTokenConfigured := false
+	var knowledgeTokensConfigured []string
 	if settingsMap, ok := settings.(map[string]any); ok {
 		if token, _ := settingsMap[knowledgeGitTokenSettingsKey].(string); strings.TrimSpace(token) != "" {
 			knowledgeTokenConfigured = true
 		}
 		delete(settingsMap, knowledgeGitTokenSettingsKey)
+		if repoTokens, ok := settingsMap[knowledgeGitTokensSettingsKey].(map[string]any); ok {
+			for repoURL, token := range repoTokens {
+				if value, _ := token.(string); strings.TrimSpace(value) != "" {
+					knowledgeTokensConfigured = append(knowledgeTokensConfigured, repoURL)
+				}
+			}
+			sort.Strings(knowledgeTokensConfigured)
+		}
+		delete(settingsMap, knowledgeGitTokensSettingsKey)
 	}
 	var repos any
 	if w.Repos != nil {
@@ -136,18 +150,19 @@ func (h *Handler) workspaceToResponse(w db.Workspace) WorkspaceResponse {
 		repos = []any{}
 	}
 	return WorkspaceResponse{
-		ID:                          uuidToString(w.ID),
-		Name:                        w.Name,
-		Slug:                        w.Slug,
-		Description:                 textToPtr(w.Description),
-		Context:                     textToPtr(w.Context),
-		Settings:                    settings,
-		Repos:                       repos,
-		IssuePrefix:                 w.IssuePrefix,
-		AvatarURL:                   h.resolveAvatarURLPtr(textToPtr(w.AvatarUrl)),
-		KnowledgeGitTokenConfigured: knowledgeTokenConfigured,
-		CreatedAt:                   timestampToString(w.CreatedAt),
-		UpdatedAt:                   timestampToString(w.UpdatedAt),
+		ID:                           uuidToString(w.ID),
+		Name:                         w.Name,
+		Slug:                         w.Slug,
+		Description:                  textToPtr(w.Description),
+		Context:                      textToPtr(w.Context),
+		Settings:                     settings,
+		Repos:                        repos,
+		IssuePrefix:                  w.IssuePrefix,
+		AvatarURL:                    h.resolveAvatarURLPtr(textToPtr(w.AvatarUrl)),
+		KnowledgeGitTokenConfigured:  knowledgeTokenConfigured,
+		KnowledgeGitTokensConfigured: knowledgeTokensConfigured,
+		CreatedAt:                    timestampToString(w.CreatedAt),
+		UpdatedAt:                    timestampToString(w.UpdatedAt),
 	}
 }
 
@@ -407,11 +422,15 @@ type UpdateWorkspaceRequest struct {
 	Repos       any     `json:"repos"`
 	IssuePrefix *string `json:"issue_prefix"`
 	AvatarURL   *string `json:"avatar_url"`
-	// KnowledgeGitToken sets or clears the per-workspace browse credential.
+	// KnowledgeGitToken sets or clears the workspace-wide browse credential.
 	// Nil leaves the stored value alone. An empty string clears it. The value
 	// is not accepted inside settings, so a general settings save cannot drop
 	// or echo it.
 	KnowledgeGitToken *string `json:"knowledge_git_token"`
+	// KnowledgeGitTokens sets or clears per-repository credentials, keyed by
+	// the repository URL as stored in repos. An empty value clears that
+	// repository's token; a nil map leaves every stored token alone.
+	KnowledgeGitTokens map[string]string `json:"knowledge_git_tokens"`
 }
 
 type workspaceRepoRef struct {
@@ -461,9 +480,11 @@ func validateAndNormalizeWorkspaceRepos(value any) ([]byte, error) {
 }
 
 // mergeWorkspaceSettings applies a settings replacement while keeping the
-// knowledge browse credential stable. The credential is written only through
-// knowledgeGitToken; a settings payload cannot set or clear it.
-func mergeWorkspaceSettings(ctx context.Context, h *Handler, id pgtype.UUID, incoming any, token *string) ([]byte, error) {
+// knowledge browse credentials stable. The credentials are written only
+// through knowledgeGitToken / knowledgeGitTokens; a settings payload cannot
+// set or clear them. reposJSON is the normalized repository list after this
+// update, and bounds which per-repository credentials are worth keeping.
+func mergeWorkspaceSettings(ctx context.Context, h *Handler, id pgtype.UUID, incoming any, token *string, repoTokens map[string]string, reposJSON []byte) ([]byte, error) {
 	existing, err := h.Queries.GetWorkspace(ctx, id)
 	if err != nil {
 		return nil, err
@@ -498,7 +519,58 @@ func mergeWorkspaceSettings(ctx context.Context, h *Handler, id pgtype.UUID, inc
 	if next != "" {
 		settings[knowledgeGitTokenSettingsKey] = next
 	}
+	delete(settings, knowledgeGitTokensSettingsKey)
+	mergedTokens := knowledgeGitTokensFromSettings(existing.Settings)
+	if mergedTokens == nil {
+		mergedTokens = map[string]string{}
+	}
+	for repoURL, value := range repoTokens {
+		repoURL = strings.TrimSpace(repoURL)
+		value = strings.TrimSpace(value)
+		if repoURL == "" {
+			continue
+		}
+		if value == "" {
+			delete(mergedTokens, repoURL)
+			continue
+		}
+		mergedTokens[repoURL] = value
+	}
+	// A repository that left the list must not leave its credential behind.
+	// Unticking Knowledge keeps the token, so re-enabling the source does not
+	// ask for it again.
+	if len(reposJSON) == 0 {
+		reposJSON = existing.Repos
+	}
+	allowed := map[string]struct{}{}
+	for _, repoURL := range workspaceRepoURLs(reposJSON) {
+		allowed[repoURL] = struct{}{}
+	}
+	for repoURL := range mergedTokens {
+		if _, ok := allowed[repoURL]; !ok {
+			delete(mergedTokens, repoURL)
+		}
+	}
+	if len(mergedTokens) > 0 {
+		settings[knowledgeGitTokensSettingsKey] = mergedTokens
+	}
 	return json.Marshal(settings)
+}
+
+// workspaceRepoURLs lists the URLs a normalized repos blob holds.
+func workspaceRepoURLs(reposJSON []byte) []string {
+	if len(reposJSON) == 0 {
+		return nil
+	}
+	var repos []workspaceRepoRef
+	if err := json.Unmarshal(reposJSON, &repos); err != nil {
+		return nil
+	}
+	urls := make([]string, 0, len(repos))
+	for _, repo := range repos {
+		urls = append(urls, repo.URL)
+	}
+	return urls
 }
 
 func (h *Handler) UpdateWorkspace(w http.ResponseWriter, r *http.Request) {
@@ -531,23 +603,27 @@ func (h *Handler) UpdateWorkspace(w http.ResponseWriter, r *http.Request) {
 	if req.Context != nil {
 		params.Context = pgtype.Text{String: *req.Context, Valid: true}
 	}
-	if req.Settings != nil || req.KnowledgeGitToken != nil {
+	var reposJSON []byte
+	if req.Repos != nil {
+		normalized, err := validateAndNormalizeWorkspaceRepos(req.Repos)
+		if err != nil {
+			writeError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		reposJSON = normalized
+		params.Repos = reposJSON
+	}
+	// A repository change also rewrites settings, so the credentials of a
+	// repository that left the list are pruned with it.
+	if req.Repos != nil || req.Settings != nil || req.KnowledgeGitToken != nil || req.KnowledgeGitTokens != nil {
 		// KB-HOOK: merges over the stored blob so a settings save from a client
 		// that never sees the knowledge token cannot drop it.
-		merged, err := mergeWorkspaceSettings(r.Context(), h, idUUID, req.Settings, req.KnowledgeGitToken)
+		merged, err := mergeWorkspaceSettings(r.Context(), h, idUUID, req.Settings, req.KnowledgeGitToken, req.KnowledgeGitTokens, reposJSON)
 		if err != nil {
 			writeError(w, http.StatusInternalServerError, "failed to read workspace settings")
 			return
 		}
 		params.Settings = merged
-	}
-	if req.Repos != nil {
-		reposJSON, err := validateAndNormalizeWorkspaceRepos(req.Repos)
-		if err != nil {
-			writeError(w, http.StatusBadRequest, err.Error())
-			return
-		}
-		params.Repos = reposJSON
 	}
 	if req.IssuePrefix != nil {
 		prefix, ok := normalizeIssuePrefix(*req.IssuePrefix)
